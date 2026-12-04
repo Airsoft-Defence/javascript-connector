@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Airsoft Defence Sanctum sign-in example</title>
+    <script type="module" src="./sanctum.js"></script>
+</head>
+<body>
+    <main>
+        <h1>Airsoft Defence Sanctum sign-in</h1>
+        <form id="sign-in">
+            <p><label>Environment
+                <select id="environment">
+                    <option value="production">Production</option>
+                    <option value="demo">Demo</option>
+                </select>
+            </label></p>
+            <p><label>Email <input type="email" id="email" autocomplete="username" required></label></p>
+            <p><label>Password <input type="password" id="password" autocomplete="current-password" required></label></p>
+            <button type="submit">Sign in</button>
+        </form>
+        <form id="two-factor" hidden>
+            <p><label>Code type
+                <select id="code-type">
+                    <option value="totp">Authenticator code</option>
+                    <option value="recovery">Recovery code</option>
+                </select>
+            </label></p>
+            <p><label>Code <input type="password" id="code" autocomplete="one-time-code" required></label></p>
+            <button type="submit">Verify code</button>
+        </form>
+        <pre id="output" role="status" aria-live="polite"></pre>
+        <p><a href="./">Back to API examples</a></p>
+    </main>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "airsoft-defense-connector-browser",
+  "version": "0.1.0",
+  "description": "Framework-free browser SDK for the Airsoft Defence API",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "exports": {
+    ".": "./src/airsoft-defense.js",
+    "./config": "./config.js"
+  },
+  "files": [
+    "config.js",
+    "src",
+    "examples",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}

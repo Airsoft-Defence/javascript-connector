@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Airsoft Defence browser SDK examples</title>
+    <script type="module" src="./app.js"></script>
+</head>
+<body>
+    <main>
+        <h1>Airsoft Defence browser SDK examples</h1>
+        <p><a href="./sanctum.html">Try Sanctum user sign-in</a></p>
+        <p><label>Environment
+            <select id="environment">
+                <option value="production">Production</option>
+                <option value="demo">Demo</option>
+            </select>
+        </label></p>
+        <p>Use a short-lived access token your backend issued for this test.</p>
+        <p><label>Access token
+            <input id="token" type="password" autocomplete="off" spellcheck="false">
+        </label></p>
+        <button id="ping" type="button">Ping API</button>
+        <button id="stores" type="button">List stores</button>
+        <form id="player-status">
+            <p><label>Member ID
+                <input id="member-id" spellcheck="false" autocomplete="off" required>
+            </label>
+            <button type="submit">Check defence status</button></p>
+        </form>
+        <pre id="output" role="status" aria-live="polite"></pre>
+    </main>
+</body>
+</html>
