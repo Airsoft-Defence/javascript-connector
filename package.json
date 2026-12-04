@@ -1,6 +1,6 @@
 {
   "name": "airsoft-defense-connector-browser",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Framework-free browser SDK for the Airsoft Defence API",
   "type": "module",
   "private": true,
