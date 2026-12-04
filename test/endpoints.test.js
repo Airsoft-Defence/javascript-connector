@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Client } from '../src/airsoft-defense.js';
+import { ApiError, Client } from '../src/airsoft-defense.js';
 
 // Payload fixtures exercise wrapper encoding. API field validation belongs to the service.
 const endpoints = [
@@ -26,8 +26,6 @@ const endpoints = [
     ["uploadStorePhoto","POST","/stores/550e8400-e29b-41d4-a716-446655440000/photo",["550e8400-e29b-41d4-a716-446655440000","@photo"],null,"multipart",false],
     ["attachUserToStore","POST","/stores/550e8400-e29b-41d4-a716-446655440000/attach-user/550e8400-e29b-41d4-a716-446655440000",["550e8400-e29b-41d4-a716-446655440000","550e8400-e29b-41d4-a716-446655440000"],null,null,false],
     ["removeUserFromStore","POST","/stores/550e8400-e29b-41d4-a716-446655440000/remove-user/550e8400-e29b-41d4-a716-446655440000",["550e8400-e29b-41d4-a716-446655440000","550e8400-e29b-41d4-a716-446655440000"],null,null,false],
-    ["listUsers","GET","/users",[{"page":2}],null,"page=2",false],
-    ["listUserIds","GET","/users/ids",[{"page":2}],null,"page=2",false],
     ["getUser","GET","/users/550e8400-e29b-41d4-a716-446655440000",["550e8400-e29b-41d4-a716-446655440000"],null,null,false],
     ["changePassword","POST","/users/password",["old","new"],{"old_password":"old","password":"new","password_confirmation":"new"},null,false],
     ["gameCount","GET","/games/count",[],null,null,false],
@@ -42,7 +40,6 @@ const endpoints = [
     ["processPayment","POST","/payments/process",[{"note":"fixture"}],{"note":"fixture"},null,false],
     ["getPaymentStatus","GET","/payments/status/550e8400-e29b-41d4-a716-446655440000",["550e8400-e29b-41d4-a716-446655440000"],null,null,false],
     ["markPaymentFailed","POST","/payments/failed/550e8400-e29b-41d4-a716-446655440000",["550e8400-e29b-41d4-a716-446655440000","declined"],{"error":"declined"},null,false],
-    ["listPlayers","GET","/players",[{"page":2}],null,"page=2",false],
     ["createPlayer","POST","/players",[{"note":"fixture"}],{"note":"fixture"},null,false],
     ["playerCount","GET","/players/count",[],null,null,false],
     ["searchPlayer","POST","/players/search",[{"note":"fixture"}],{"note":"fixture"},null,false],
@@ -148,3 +145,26 @@ test('checks defence by hexadecimal member ID', async (context) => {
     assert.equal(paths.filter((path) => path.endsWith('/status')).length, 1);
 });
 
+test('disabled directory wrappers preserve API errors without retrying', async (context) => {
+    const client = new Client({ baseUrl: 'https://app.example.test/api', token: 'fixture-token' });
+    const fixtures = [
+        ['/users', () => client.listUsers({ page: 2 }), 'User ID is required.'],
+        ['/players', () => client.listPlayers({ page: 2 }), 'Member ID is required.'],
+    ];
+    for (const [path, call, requiredMessage] of fixtures) {
+        for (const status of [400, 401, 403, 404, 429, 500]) {
+            await context.test(path + ' HTTP ' + status, async (fixture) => {
+                const message = status === 400 ? requiredMessage : 'Fixture HTTP ' + status;
+                const fetch = fixture.mock.method(globalThis, 'fetch', async (url, options) => {
+                    const request = new Request(url, options);
+                    assert.equal(request.method, 'GET');
+                    assert.equal(request.url, 'https://app.example.test/api' + path + '?page=2');
+                    return Response.json({ message }, { status });
+                });
+                await assert.rejects(call, (error) => error instanceof ApiError
+                    && error.statusCode === status && error.response?.message === message);
+                assert.equal(fetch.mock.callCount(), 1);
+            });
+        }
+    }
+});

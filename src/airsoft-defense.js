@@ -562,21 +562,13 @@ export class Client {
     }
 
     /**
-     * List users visible to the authenticated account.
+     * Compatibility wrapper for a disabled bulk route. Use getUser().
+     * After authentication and authorisation the API returns HTTP 400: "User ID is required."
      * @param {Query} [query] Optional filters and pagination.
      * @returns {Promise<JsonResponse|null>} Decoded response.
      */
     listUsers(query) {
         return this.request('GET', '/users', { query });
-    }
-
-    /**
-     * List user identifiers with optional pagination.
-     * @param {Query} [query] Optional filters and pagination.
-     * @returns {Promise<JsonResponse|null>} Decoded response.
-     */
-    listUserIds(query) {
-        return this.request('GET', '/users/ids', { query });
     }
 
     /**
@@ -706,7 +698,8 @@ export class Client {
     }
 
     /**
-     * List players visible to the authenticated account.
+     * Compatibility wrapper for a disabled bulk route. Use getPlayer().
+     * After authentication and authorisation the API returns HTTP 400: "Member ID is required."
      * @param {Query} [query] Optional filters and pagination.
      * @returns {Promise<JsonResponse|null>} Decoded response.
      */

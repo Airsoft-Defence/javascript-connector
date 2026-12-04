@@ -105,6 +105,10 @@ Bearer requests omit cookies. The store directory normally needs `store:list`, a
 
 Pass the printed hexadecimal member ID as a string to `await api.playerStatusByMemberId('00ab12cd34ef5')`. The helper resolves the member ID before checking defence status. An empty search returns `null`. This flow requires permission to search the player list.
 
+Bulk user and player listing is disabled. `listUsers()` and `listPlayers()` remain callable for compatibility. After authentication and authorisation, they raise `ApiError` with HTTP 400 and the respective API message (`User ID is required.` or `Member ID is required.`). Inspect `statusCode` and `response.message` for these details. Authentication and authorisation can return HTTP 401 or 403 first.
+
+Use `getUser(userId)` with a user UUID or `getPlayer(playerId)` with a player record ID for individual lookups. Use `playerStatusByMemberId(memberId)` to check a defence by printed member ID.
+
 For every named wrapper, see the [complete endpoint reference](../API_ENDPOINTS.md). OAuth client management, token grants and hosted store setup use the same-origin application backend described in the reference. Photo methods accept a `File` or `Blob`. Record IDs can be UUIDs or positive numeric IDs on compatible routes.
 
 | Area | Methods |
